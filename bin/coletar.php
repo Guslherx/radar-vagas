@@ -20,8 +20,17 @@ echo '  Vagas encontradas:  ' . $resultado['encontradas'] . "\n";
 echo '  Vagas novas:        ' . count($resultado['novas']) . "\n";
 echo '  Total no banco:     ' . $repositorio->total() . "\n";
 
-foreach ($resultado['erros'] as $fonte => $mensagem) {
-    echo "  [ERRO] {$fonte}: {$mensagem}\n";
+foreach ($resultado['erros'] as $origem => $mensagem) {
+    echo "  [ERRO] {$origem}: {$mensagem}\n";
+}
+
+// Situação dos avisos
+if ($radar->notificadores() === []) {
+    echo "  Avisos:             desligados (configure o .env para ativar o Telegram)\n";
+} elseif ($resultado['cargaInicial']) {
+    echo "  Avisos:             primeira coleta, salva sem avisar\n";
+} elseif ($resultado['avisados'] !== []) {
+    echo '  Avisos enviados:    ' . implode(', ', $resultado['avisados']) . "\n";
 }
 
 // Mostra até 10 vagas novas (mais adiante, aqui entra o aviso no Telegram)

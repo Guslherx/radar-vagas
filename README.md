@@ -49,7 +49,10 @@ quando existe**, JSON embutido em seguida e, por último, seletores CSS no HTML.
 | `src/Fontes/FakeJobs.php` | Fonte de treino: extrai as vagas usando seletores CSS |
 | `src/Coletor.php` | Baixa as páginas e junta as vagas de todas as fontes |
 | `src/Repositorio.php` | Salva no banco, descobre as vagas novas e faz as buscas do painel |
-| `src/Radar.php` | Executa uma rodada completa (coletar → salvar → registrar) |
+| `src/Radar.php` | Executa uma rodada completa (coletar → salvar → avisar → registrar) |
+| `src/Notificacoes/Notificador.php` | Contrato para qualquer canal de aviso |
+| `src/Notificacoes/Telegram.php` | Envia as vagas novas pelo bot do Telegram |
+| `bin/telegram.php` | Ajuda a configurar o Telegram (descobrir o chat e testar) |
 | `bin/coletar.php` | Roda o Radar pelo terminal |
 | `public/index.php` | Painel web: lista, busca, filtros e paginação |
 | `public/coletar.php` | Botão "Coletar agora" do painel |
@@ -74,6 +77,19 @@ quando existe**, JSON embutido em seguida e, por último, seletores CSS no HTML.
   só mudar a conexão em `config.php`.
 - **Uma classe `Radar` para as duas portas de entrada**: o terminal e o painel
   executam a coleta pelo mesmo código, sem duplicação.
+
+- **Interface `Notificador`**: o Radar não depende do Telegram. Um novo canal
+  (e-mail, Discord...) é só mais uma classe; se um canal falhar, os outros
+  continuam e a coleta não se perde.
+- **Carga inicial silenciosa**: na primeira coleta todas as vagas seriam
+  "novas", então elas são salvas sem gerar aviso.
+
+### Segredos
+
+- O token do bot fica no arquivo **`.env`**, que está no `.gitignore` e nunca
+  vai para o GitHub (há um `.env.example` com os campos vazios).
+- Na API do Telegram o token faz parte da URL. Por isso os erros de envio são
+  tratados para **nunca exibir o token** em logs ou no terminal (testado).
 
 ### Segurança no painel
 
@@ -104,6 +120,29 @@ php bin/coletar.php
 
 Rode duas vezes: na segunda, nenhuma vaga é "nova", porque o Radar lembra do que já viu.
 
+### Avisos no Telegram (opcional)
+
+1. No Telegram, fale com o **@BotFather**, envie `/newbot` e copie o token gerado
+2. Copie o `.env.example` para `.env` e cole o token em `TELEGRAM_BOT_TOKEN`
+3. Abra o seu bot no Telegram e mande qualquer mensagem
+4. Descubra o ID da conversa e cole em `TELEGRAM_CHAT_ID`:
+   ```bash
+   php bin/telegram.php descobrir
+   ```
+5. Teste:
+   ```bash
+   php bin/telegram.php testar
+   ```
+
+A partir daí, toda coleta que encontrar vagas novas manda um aviso assim:
+
+```
+📡 Radar de Vagas: 1 vaga nova
+
+• Estágio em Desenvolvimento de Software
+   4MTI · Belo Horizonte - MG
+```
+
 ### Painel web
 
 ```bash
@@ -121,7 +160,7 @@ tema claro/escuro automático e layout para celular.
 - [x] Fontes reais: Teknisa (Gupy), 4MTI (Quickin) e Hotmart (Greenhouse)
 - [ ] SYDLE (sem vagas publicadas no site no momento da criação)
 - [ ] Filtro por palavras-chave (estágio, PHP, back-end...)
-- [ ] Aviso no Telegram quando surgir vaga nova
+- [x] Aviso no Telegram quando surgir vaga nova
 - [ ] Execução automática diária (cron)
 - [x] Painel web com as vagas e filtros
 - [ ] Suporte a MySQL

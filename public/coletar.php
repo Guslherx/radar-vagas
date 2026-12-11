@@ -45,6 +45,10 @@ if ($segundosDesdeUltima < INTERVALO_MINIMO_SEGUNDOS) {
         count($resultado['novas']) === 1 ? 'nova' : 'novas',
     );
 
+    if ($resultado['avisados'] !== []) {
+        $texto .= ' Aviso enviado: ' . implode(', ', $resultado['avisados']) . '.';
+    }
+
     if ($resultado['erros'] !== []) {
         $texto .= ' ' . count($resultado['erros']) . ' site(s) com erro: ' . implode(', ', array_keys($resultado['erros'])) . '.';
     }
