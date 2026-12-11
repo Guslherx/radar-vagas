@@ -1,0 +1,410 @@
+/* =========================================================
+   Radar de Vagas · visual limpo e simples
+   ========================================================= */
+
+/* ----- Cores (claro por padrão, escuro se o sistema preferir) ----- */
+:root {
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --borda: #e3e6eb;
+  --texto: #1c2430;
+  --texto-suave: #5d6878;
+  --primaria: #2563eb;
+  --primaria-hover: #1d4ed8;
+  --primaria-texto: #ffffff;
+  --novo-fundo: #dcfce7;
+  --novo-texto: #166534;
+  --info-fundo: #e0ecff;
+  --info-texto: #1e3a8a;
+  --erro-fundo: #fde2e2;
+  --erro-texto: #991b1b;
+  --raio: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #12151b;
+    --superficie: #1a1f27;
+    --borda: #2b323d;
+    --texto: #e6e9ee;
+    --texto-suave: #9aa4b2;
+    --primaria: #3b82f6;
+    --primaria-hover: #60a5fa;
+    --novo-fundo: #123824;
+    --novo-texto: #86efac;
+    --info-fundo: #172a4d;
+    --info-texto: #bfd4ff;
+    --erro-fundo: #3d1717;
+    --erro-texto: #fca5a5;
+  }
+}
+
+/* ----- Base ----- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+a {
+  color: var(--primaria);
+}
+
+.container {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ----- Topo ----- */
+.topo {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.marca-icone {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--primaria);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.marca-icone .ponto {
+  fill: var(--primaria);
+  stroke: none;
+}
+
+h1 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.subtitulo {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* ----- Botões ----- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.botao:hover {
+  border-color: var(--texto-suave);
+}
+
+.botao-principal {
+  background: var(--primaria);
+  border-color: var(--primaria);
+  color: var(--primaria-texto);
+}
+
+.botao-principal:hover {
+  background: var(--primaria-hover);
+  border-color: var(--primaria-hover);
+}
+
+.botao-texto {
+  border-color: transparent;
+  background: none;
+  color: var(--texto-suave);
+}
+
+.botao.desativado {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.botao:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+/* ----- Avisos ----- */
+main {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+}
+
+.aviso-sucesso { background: var(--novo-fundo); color: var(--novo-texto); }
+.aviso-info    { background: var(--info-fundo); color: var(--info-texto); }
+.aviso-erro    { background: var(--erro-fundo); color: var(--erro-texto); }
+
+/* ----- Resumo ----- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.cartao-numero {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.numero {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.numero.destaque {
+  color: var(--novo-texto);
+}
+
+.rotulo {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* ----- Filtros ----- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.campo-busca {
+  flex: 1 1 260px;
+}
+
+input[type="search"],
+select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.campo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.campo-check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primaria);
+}
+
+.contagem {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  margin-bottom: 0.6rem;
+}
+
+/* ----- Lista de vagas ----- */
+.vagas {
+  list-style: none;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.vaga {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+}
+
+.vaga + .vaga {
+  border-top: 1px solid var(--borda);
+}
+
+.vaga:hover {
+  background: color-mix(in srgb, var(--primaria) 4%, var(--superficie));
+}
+
+.vaga-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.vaga-titulo a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.vaga-titulo a:hover {
+  color: var(--primaria);
+  text-decoration: underline;
+}
+
+.selo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--novo-fundo);
+  color: var(--novo-texto);
+}
+
+.vaga-detalhes {
+  font-size: 0.92rem;
+  color: var(--texto-suave);
+}
+
+/* ponto separador entre empresa e local */
+.vaga-detalhes span + span::before {
+  content: "·";
+  margin: 0 0.45rem;
+}
+
+.vaga-lateral {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.vaga-fonte {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+/* ----- Estado vazio ----- */
+.vazio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--superficie);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  color: var(--texto-suave);
+}
+
+.vazio .botao {
+  margin-top: 1rem;
+}
+
+/* ----- Paginação ----- */
+.paginacao {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.paginacao-info {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ----- Rodapé ----- */
+.rodape {
+  padding-bottom: 2rem;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+/* ----- Celular ----- */
+@media (max-width: 640px) {
+  .resumo {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .resumo .cartao-numero:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .vaga {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .vaga-lateral {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .topo-conteudo form,
+  .topo-conteudo .botao {
+    width: 100%;
+  }
+}

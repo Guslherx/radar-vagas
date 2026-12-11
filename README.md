@@ -26,8 +26,12 @@ já viu e me mostra só o que é novidade.
 | `src/Fontes/Fonte.php` | Contrato (interface) que todo site monitorado segue |
 | `src/Fontes/FakeJobs.php` | Fonte de treino: extrai as vagas usando seletores CSS |
 | `src/Coletor.php` | Baixa as páginas e junta as vagas de todas as fontes |
-| `src/Repositorio.php` | Salva no banco e descobre quais vagas são novas |
-| `bin/coletar.php` | Script que executa uma rodada completa |
+| `src/Repositorio.php` | Salva no banco, descobre as vagas novas e faz as buscas do painel |
+| `src/Radar.php` | Executa uma rodada completa (coletar → salvar → registrar) |
+| `bin/coletar.php` | Roda o Radar pelo terminal |
+| `public/index.php` | Painel web: lista, busca, filtros e paginação |
+| `public/coletar.php` | Botão "Coletar agora" do painel |
+| `bootstrap.php` | Prepara configuração, banco e serviços (usado pelo terminal e pelo painel) |
 | `config.php` | Banco de dados, fontes monitoradas e pausa entre sites |
 
 ## Decisões técnicas
@@ -46,6 +50,19 @@ já viu e me mostra só o que é novidade.
   e o erro é registrado.
 - **PDO**: hoje usa SQLite (um arquivo, sem instalar nada); trocar para MySQL é
   só mudar a conexão em `config.php`.
+- **Uma classe `Radar` para as duas portas de entrada**: o terminal e o painel
+  executam a coleta pelo mesmo código, sem duplicação.
+
+### Segurança no painel
+
+- **Escape de HTML (anti-XSS)**: todo texto vindo dos sites passa por
+  `htmlspecialchars` antes de aparecer na tela. Um título com `<script>` é
+  exibido como texto, nunca executado (testado).
+- **Token CSRF**: o botão "Coletar agora" só funciona a partir do próprio painel.
+- **POST → Redirect → GET**: depois da coleta, o painel redireciona; apertar F5
+  não dispara outra coleta.
+- **Intervalo mínimo de 5 minutos** entre coletas manuais, para não
+  sobrecarregar os sites monitorados.
 
 ## Scraping responsável
 
@@ -65,6 +82,16 @@ php bin/coletar.php
 
 Rode duas vezes: na segunda, nenhuma vaga é "nova", porque o Radar lembra do que já viu.
 
+### Painel web
+
+```bash
+php -S localhost:8000 -t public
+```
+
+Abra `http://localhost:8000` no navegador. O painel tem busca por cargo,
+empresa ou cidade, filtro por site e por vagas novas (últimas 24h), paginação,
+tema claro/escuro automático e layout para celular.
+
 ## Roteiro
 
 - [x] Scraper da fonte de treino ([Fake Jobs](https://realpython.github.io/fake-jobs/), site feito para praticar scraping)
@@ -73,7 +100,7 @@ Rode duas vezes: na segunda, nenhuma vaga é "nova", porque o Radar lembra do qu
 - [ ] Filtro por palavras-chave (estágio, PHP, back-end...)
 - [ ] Aviso no Telegram quando surgir vaga nova
 - [ ] Execução automática diária (cron)
-- [ ] Painel web com as vagas e filtros
+- [x] Painel web com as vagas e filtros
 - [ ] Suporte a MySQL
 
 ## Tecnologias

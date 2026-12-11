@@ -7,3 +7,6 @@
 
 # Configurações com segredos (tokens, senhas)
 .env
+
+# Configurações locais de ferramentas
+.claude/
