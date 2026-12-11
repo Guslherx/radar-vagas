@@ -1,0 +1,18 @@
+{
+    "name": "guslherx/radar-vagas",
+    "description": "Monitora páginas de vagas e avisa quando surge uma vaga nova.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "guzzlehttp/guzzle": "^7.9",
+        "symfony/dom-crawler": "^7.2",
+        "symfony/css-selector": "^7.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "RadarVagas\\": "src/"
+        }
+    }
+}

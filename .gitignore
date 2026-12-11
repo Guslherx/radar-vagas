@@ -1,0 +1,9 @@
+# Dependências do Composer (instaladas com "composer install")
+/vendor/
+
+# Banco de dados local e logs
+/database/*.sqlite
+/logs/*.log
+
+# Configurações com segredos (tokens, senhas)
+.env
