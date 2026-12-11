@@ -36,8 +36,11 @@ final class FakeJobs implements Fonte
         return 'https://realpython.github.io/fake-jobs/';
     }
 
-    public function extrair(Crawler $pagina): array
+    public function extrair(string $conteudo): array
     {
+        // Transforma o HTML num objeto que entende seletores CSS
+        $pagina = new Crawler($conteudo, $this->url());
+
         // filter() usa seletores CSS, os mesmos do CSS do portfólio
         // each() percorre cada card e devolve um array com o resultado
         return $pagina->filter('div.card-content')->each(

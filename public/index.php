@@ -180,7 +180,9 @@ function linkPagina(int $numero): string
                         <p class="vaga-detalhes"><span><?= e($vaga['empresa']) ?></span><span><?= e($vaga['local']) ?></span></p>
                     </div>
                     <div class="vaga-lateral">
-                        <span class="vaga-data" title="Data de publicação">Publicada em <?= e(dataBr($vaga['publicada_em'])) ?></span>
+                        <span class="vaga-data" title="Data de publicação">
+                            <?= $vaga['publicada_em'] ? 'Publicada em ' . e(dataBr($vaga['publicada_em'])) : 'Data não informada' ?>
+                        </span>
                         <span class="vaga-fonte"><?= e($vaga['fonte']) ?></span>
                     </div>
                 </li>

@@ -7,7 +7,6 @@ namespace RadarVagas;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use RadarVagas\Fontes\Fonte;
-use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Baixa as páginas das fontes e pede para cada fonte extrair suas vagas.
@@ -49,9 +48,8 @@ final class Coletor
             }
 
             try {
-                $html = $this->http->get($fonte->url())->getBody()->getContents();
-                $pagina = new Crawler($html, $fonte->url());
-                $encontradas = $fonte->extrair($pagina);
+                $conteudo = $this->http->get($fonte->url())->getBody()->getContents();
+                $encontradas = $fonte->extrair($conteudo);
 
                 // array_push com "..." adiciona todas as vagas de uma vez
                 array_push($vagas, ...$encontradas);

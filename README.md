@@ -13,17 +13,39 @@ já viu e me mostra só o que é novidade.
 ```
  Fontes (sites)          Coletor               Repositório            Saída
 ┌──────────────┐   ┌─────────────────┐   ┌──────────────────┐   ┌──────────────┐
-│ FakeJobs     │──▶│ baixa o HTML     │──▶│ compara com o que │──▶│ vagas novas  │
-│ (outras...)  │   │ (Guzzle)         │   │ já está no banco  │   │ no terminal  │
-└──────────────┘   │ extrai as vagas  │   │ salva só as novas │   │ (Telegram em │
-                   │ (DomCrawler)     │   │ (PDO + SQLite)    │   │  breve)      │
+│ Gupy         │──▶│ baixa o conteúdo │──▶│ compara com o que │──▶│ painel web   │
+│ Quickin      │   │ (Guzzle)         │   │ já está no banco  │   │ e terminal   │
+│ Greenhouse   │   │ cada fonte extrai│   │ salva só as novas │   │ (Telegram em │
+└──────────────┘   │ suas vagas       │   │ (PDO + SQLite)    │   │  breve)      │
                    └─────────────────┘   └──────────────────┘   └──────────────┘
 ```
+
+## Empresas monitoradas
+
+| Empresa | Plataforma | Como os dados são lidos |
+|---|---|---|
+| Teknisa | Gupy | JSON embutido na página (`__NEXT_DATA__` do Next.js) |
+| 4MTI | Quickin | JSON "achatado" embutido na página (`__NUXT_DATA__` do Nuxt) |
+| Hotmart | Greenhouse | API pública oficial ([Job Board API](https://developers.greenhouse.io/job-board.html)) |
+
+As fontes são **genéricas por plataforma**: para monitorar qualquer outra
+empresa que use Gupy, Quickin ou Greenhouse, basta uma linha no `config.php`:
+
+```php
+new Gupy('Nome da Empresa', 'subdominio'),   // subdominio.gupy.io
+```
+
+Antes de criar cada fonte, investiguei como a página carrega as vagas
+(HTML, JSON embutido ou API) e escolhi o caminho mais estável: **API oficial
+quando existe**, JSON embutido em seguida e, por último, seletores CSS no HTML.
 
 | Arquivo | Responsabilidade |
 |---|---|
 | `src/Vaga.php` | Representa uma vaga e gera um identificador único para ela |
 | `src/Fontes/Fonte.php` | Contrato (interface) que todo site monitorado segue |
+| `src/Fontes/Gupy.php` | Empresas na Gupy (lê o JSON do Next.js) |
+| `src/Fontes/Quickin.php` | Empresas no Quickin (lê o JSON do Nuxt) |
+| `src/Fontes/Greenhouse.php` | Empresas no Greenhouse (API oficial) |
 | `src/Fontes/FakeJobs.php` | Fonte de treino: extrai as vagas usando seletores CSS |
 | `src/Coletor.php` | Baixa as páginas e junta as vagas de todas as fontes |
 | `src/Repositorio.php` | Salva no banco, descobre as vagas novas e faz as buscas do painel |
@@ -96,7 +118,8 @@ tema claro/escuro automático e layout para celular.
 
 - [x] Scraper da fonte de treino ([Fake Jobs](https://realpython.github.io/fake-jobs/), site feito para praticar scraping)
 - [x] Banco de dados e detecção de vagas novas
-- [ ] Fontes reais: páginas de carreira de empresas de BH
+- [x] Fontes reais: Teknisa (Gupy), 4MTI (Quickin) e Hotmart (Greenhouse)
+- [ ] SYDLE (sem vagas publicadas no site no momento da criação)
 - [ ] Filtro por palavras-chave (estágio, PHP, back-end...)
 - [ ] Aviso no Telegram quando surgir vaga nova
 - [ ] Execução automática diária (cron)
@@ -105,7 +128,7 @@ tema claro/escuro automático e layout para celular.
 
 ## Tecnologias
 
-PHP 8 · Composer · Guzzle · Symfony DomCrawler · PDO · SQLite
+PHP 8 · Composer · Guzzle · Symfony DomCrawler · JSON · PDO · SQLite
 
 ---
 

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 /**
  * Configurações do Radar de Vagas.
- * Para adicionar um site novo: crie uma classe em src/Fontes/ e coloque aqui.
+ *
+ * Para monitorar outra empresa que usa Gupy, Greenhouse ou Quickin,
+ * basta adicionar uma linha em 'fontes'. Sem escrever código novo.
  */
 
-use RadarVagas\Fontes\FakeJobs;
+use RadarVagas\Fontes\Greenhouse;
+use RadarVagas\Fontes\Gupy;
+use RadarVagas\Fontes\Quickin;
 
 return [
     // Banco de dados. Para usar MySQL no lugar do SQLite, troque por algo como:
@@ -18,9 +22,14 @@ return [
         'senha' => null,
     ],
 
-    // Sites monitorados
+    // Sites monitorados (robots.txt de cada um conferido antes de adicionar)
     'fontes' => [
-        new FakeJobs(),
+        new Gupy('Teknisa', 'teknisa'),                // teknisa.gupy.io
+        new Quickin('4MTI', '4mti'),                   // jobs.quickin.io/4mti
+        new Greenhouse('Hotmart', 'hotmartcareersbr'), // API pública do Greenhouse
+
+        // Fonte de treino (site fictício). Descomente para testar sem acessar empresas reais:
+        // new RadarVagas\Fontes\FakeJobs(),
     ],
 
     // Segundos de pausa entre um site e outro
